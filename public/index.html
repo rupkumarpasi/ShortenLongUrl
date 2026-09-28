@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>URL Shortener</h1>
+        <form id="shortend-form">
+            <div>
+                <label for="url">Enter URL</label>
+                <input type="url" id="url" name="url" required />
+            </div>
+            <div>
+                <label for="shorCode">Custom Short URL (optional):</label>
+                <input type="text" name="shortCode" id="shortCode"  />
+            </div>
+            <div class="button-section">
+                 <button type="submit">shorten</button>
+            </div>
+           
+        </form>
+
+        <h2>Shortened URLs</h2>
+
+        <ul id="urlsList"></ul>
+    </div>
+
+    <script>
+
+        const fetchShortenedInfo = async()=>{
+
+            let response = await fetch("/links");
+            let data=   await response.json();
+            console.log("complete responsedata",data)
+
+
+       for (const [shortCode, url] of Object.entries(data)) {
+    let li = document.createElement("li");
+    let ul = document.getElementById("urlsList");
+    let truncateurl = url.length > 90 ? url.slice(1,90) : url;
+    // Fixed template literal variables (value) and removed the extra closing brace after {key}
+    li.innerHTML = `<div class="lists" style="display:flex; flex-direction: column">
+    <a href="${shortCode}">${window.location.origin}/${shortCode}</a>
+    <p>${truncateurl}</p> 
+
+    </div>
+    `;
+    
+    ul.appendChild(li);
+}
+
+        };
+
+ document.getElementById('shortend-form').addEventListener("submit",async(event)=>{
+    event.preventDefault();
+
+    let formdata = new FormData(event.target);
+    let url = formdata.get("url");
+    let shortCode = formdata.get("shortCode");
+
+    try{
+ const response = await fetch("/shorten",{
+    method : "POST",
+    headers: {"Content-Type" : "application/json"},
+    body: JSON.stringify({url,shortCode})
+ })
+
+    if(response.ok)
+ {
+  await fetchShortenedInfo()
+  event.target.reset();
+    console.log("form submitted successfully");
+
+ }else{
+    console.log("form not submitted ")
+ }
+    }
+    catch(err)
+    {
+        console.log(err);
+    }
+   
+ })
+
+ fetchShortenedInfo();
+    </script>
+</body>
+</html>
